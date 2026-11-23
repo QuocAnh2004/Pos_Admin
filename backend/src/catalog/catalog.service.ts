@@ -18,13 +18,13 @@ export class CatalogService {
     private readonly categoryRepo: Repository<Category>,
     @InjectRepository(Product)
     private readonly productRepo: Repository<Product>,
-  ) {}
+  ) { }
 
   /** GET /api/categories */
   async findAllCategories(): Promise<Category[]> {
     // TODO(T-07): trả về tất cả danh mục, sắp xếp theo id tăng dần
     //   gợi ý: this.categoryRepo.find({ order: ... })
-    return this.categoryRepo.find({order:{id: 'ASC'}});
+    return this.categoryRepo.find({ order: { id: 'ASC' } });
   }
 
   /** GET /api/products?activeOnly=true */
@@ -32,10 +32,11 @@ export class CatalogService {
     // TODO(T-07):
     //   1. Nếu activeOnly = true thì chỉ lấy món đang bán (active = true)
     //   2. Sắp xếp theo tên món
-    if(activeOnly){
-      return this.productRepo.find({order:{name: 'ASC'}});
+    if (activeOnly) {
+      return this.productRepo.find({ where: { active: true }, order: { name: 'ASC' } });
     }
-    throw new NotImplementedException("TODO(T-07): findAllProducts");
+    // throw new NotImplementedException("TODO(T-07): findAllProducts");
+    return this.productRepo.find({ order: { name: 'ASC' } });
   }
 
   /** POST /api/products */
@@ -54,25 +55,25 @@ export class CatalogService {
     //   1. Tìm món theo id -> không có thì ném NotFoundException
     //   2. Nếu dto có categoryId thì kiểm tra danh mục tồn tại
     //   3. Gộp dữ liệu mới vào entity (this.productRepo.merge) rồi save
-      if(dto.categoryId) {
-        await this.checkCategoryExists(dto.categoryId);
-      }
-      const product = await this.productRepo.findOne({where:{id}});
-      if(!product) {
-        throw new NotFoundException(`Không tìm thấy món có id ${id}`);
-      }
-      this.productRepo.merge(product, dto);
-      return this.productRepo.save(product);
-
+    if (dto.categoryId) {
+      await this.checkCategoryExists(dto.categoryId);
     }
+    const product = await this.productRepo.findOne({ where: { id } });
+    if (!product) {
+      throw new NotFoundException(`Không tìm thấy món có id ${id}`);
+    }
+    this.productRepo.merge(product, dto);
+    return this.productRepo.save(product);
 
-   private async checkCategoryExists(categoryId: number): Promise<void> {
-      const exists = await this.categoryRepo.exists({ where: { id:categoryId },});
-      if (!exists) {
+  }
+
+  private async checkCategoryExists(categoryId: number): Promise<void> {
+    const exists = await this.categoryRepo.exists({ where: { id: categoryId }, });
+    if (!exists) {
       throw new NotFoundException(
         `Không tìm thấy danh mục có id ${categoryId}`,
       );
+    }
   }
-}
- 
+
 }
