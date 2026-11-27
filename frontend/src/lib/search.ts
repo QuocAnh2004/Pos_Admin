@@ -12,7 +12,7 @@ import type { Product } from './types';
  *   5. Bỏ khoảng trắng thừa 2 đầu
  */
 export function removeVietnameseTones(text: string): string {
-  return text; // TODO(T-11): thay dòng này
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace('đ', 'd').toLowerCase().trim(); // TODO(T-11): thay dòng này
 }
 
 /**
@@ -29,9 +29,11 @@ export function removeVietnameseTones(text: string): string {
  *   Độ phức tạp: O(n) với n = số món. 100 món thì lọc tức thì, không cần gì phức tạp hơn.
  */
 export function filterProducts(
-  products: Product[],
-  categoryId: number | null,
-  keyword: string,
-): Product[] {
-  return products; // TODO(T-11): thay dòng này
+  products: Product[], parCategoryId: number | null, keyword: string,): Product[] {
+    const normalizeKeyWord = removeVietnameseTones(keyword);
+    const filteredProducts = products.filter((product) => {
+       (parCategoryId === null || product.categoryId === parCategoryId) &&
+        removeVietnameseTones(product.name).includes(normalizeKeyWord);
+    });
+  return filteredProducts; // TODO(T-11): thay dòng này
 }
