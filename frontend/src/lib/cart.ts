@@ -1,4 +1,4 @@
-import type { CartItem, Product } from './types';
+import type { CartItem, Product } from "./types";
 
 /*
  * Các hàm giỏ hàng là "pure function": nhận giỏ cũ, TRẢ VỀ GIỎ MỚI, không sửa giỏ cũ.
@@ -13,8 +13,26 @@ import type { CartItem, Product } from './types';
  *   - Chưa có -> thêm dòng mới với quantity = 1
  */
 export function addToCart(cart: CartItem[], product: Product): CartItem[] {
-  console.warn('TODO(T-12): addToCart chưa làm');
-  return cart;
+  const found = cart.find((item) => item.productId === product.id);
+  if (found) {
+    // increase Qty
+    return cart.map((item) =>
+      item.productId === product.id
+        ? { ...item, quantity: item.quantity + 1 }
+        : item,
+    );
+  } else {
+    return [
+      ...cart,
+      {
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        quantity: 1,
+      },
+    ];
+  }
+  // return cart;
 }
 
 /** Nút "+" – TODO(T-12) */
@@ -31,7 +49,10 @@ export function decreaseQty(cart: CartItem[], productId: number): CartItem[] {
 }
 
 /** Nút "×" – TODO(T-12): xoá hẳn dòng */
-export function removeFromCart(cart: CartItem[], productId: number): CartItem[] {
+export function removeFromCart(
+  cart: CartItem[],
+  productId: number,
+): CartItem[] {
   return cart;
 }
 
